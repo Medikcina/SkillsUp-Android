@@ -247,6 +247,11 @@ object SkillsUpRepository {
     }
 
     fun alternarSolicitudAsesoria(asesoriaId: String, alumnoId: String): String {
+        val usuario = _usuarios.value.find { it.id == alumnoId }
+        if (usuario == null || usuario.rol == RolUsuario.MAESTRO || usuario.rol == RolUsuario.ADMINISTRADOR) {
+            return "Maestros y administradores no pueden solicitar asesorías"
+        }
+
         var mensaje = ""
         _asesorias.update { lista ->
             lista.map { asesoria ->
@@ -278,6 +283,11 @@ object SkillsUpRepository {
     }
 
     fun alternarInscripcionCurso(cursoId: String, alumnoId: String) {
+        val usuario = _usuarios.value.find { it.id == alumnoId }
+        if (usuario == null || usuario.rol == RolUsuario.MAESTRO || usuario.rol == RolUsuario.ADMINISTRADOR) {
+            return
+        }
+
         _cursos.update { lista ->
             lista.map { curso ->
                 if (curso.id != cursoId) return@map curso

@@ -72,6 +72,7 @@ fun CursosNoticiasScreen(
 
     val usuario = state.usuarioActual
     val puedePublicar = usuario?.rol in listOf(RolUsuario.MAESTRO, RolUsuario.ADMINISTRADOR)
+    val puedeInscribirse = usuario?.rol in listOf(RolUsuario.ALUMNO, RolUsuario.ASESOR_PAR)
 
     if (mostrarDialogoCurso) {
         DialogoNuevoCurso(
@@ -154,6 +155,7 @@ fun CursosNoticiasScreen(
                             curso = curso,
                             usuarioActualId = usuario?.id ?: "",
                             esMaestroPropio = usuario?.id == curso.maestroId,
+                            puedeInscribirse = puedeInscribirse,
                             onInscribirse = {
                                 val msg = viewModel.alternarInscripcion(curso.id)
                                 scope.launch { snackbarHostState.showSnackbar(msg) }
@@ -182,6 +184,7 @@ private fun CursoCard(
     curso: Curso,
     usuarioActualId: String,
     esMaestroPropio: Boolean,
+    puedeInscribirse: Boolean,
     onInscribirse: () -> Unit
 ) {
     val inscrito = usuarioActualId in curso.inscritosIds
@@ -223,19 +226,30 @@ private fun CursoCard(
                     text = "Inscritos: ${curso.inscritosIds.size}",
                     style = MaterialTheme.typography.labelLarge
                 )
-                if (esMaestroPropio) {
-                    Text(
-                        text = "Tu curso",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                } else if (inscrito) {
-                    OutlinedButton(onClick = onInscribirse) {
-                        Text("Cancelar")
+                when {
+                    esMaestroPropio -> {
+                        Text(
+                            text = "Tu curso",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
-                } else {
-                    Button(onClick = onInscribirse) {
-                        Text("Inscribirme")
+                    !puedeInscribirse -> {
+                        Text(
+                            text = "Solo estudiantes",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    inscrito -> {
+                        OutlinedButton(onClick = onInscribirse) {
+                            Text("Cancelar")
+                        }
+                    }
+                    else -> {
+                        Button(onClick = onInscribirse) {
+                            Text("Inscribirme")
+                        }
                     }
                 }
             }

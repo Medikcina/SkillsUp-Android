@@ -12,6 +12,7 @@ import com.example.skillsup.ui.auth.LoginScreen
 import com.example.skillsup.ui.auth.RegistroScreen
 import com.example.skillsup.ui.catalogo.CatalogoScreen
 import com.example.skillsup.ui.cursos.CursosNoticiasScreen
+import com.example.skillsup.ui.cursos.MisActividadesScreen
 
 @Composable
 fun AppNavigation() {
@@ -51,6 +52,7 @@ fun AppNavigation() {
             CatalogoScreen(
                 onIrAPublicar = { navController.navigate(Routes.PUBLICAR_ASESORIA) },
                 onIrACursosNoticias = { navController.navigate(Routes.CURSOS_NOTICIAS) },
+                onIrAMisActividades = { navController.navigate(Routes.MIS_ACTIVIDADES) },
                 onIrAAdminHoras = { navController.navigate(Routes.ADMIN_HORAS) },
                 onCerrarSesion = {
                     SkillsUpRepository.cerrarSesion()
@@ -70,6 +72,12 @@ fun AppNavigation() {
 
         composable(Routes.CURSOS_NOTICIAS) {
             CursosNoticiasScreen(
+                onVolver = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.MIS_ACTIVIDADES) {
+            MisActividadesScreen(
                 onVolver = { navController.popBackStack() }
             )
         }

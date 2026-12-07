@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.AssistChip
@@ -67,6 +68,7 @@ import kotlinx.coroutines.launch
 fun CatalogoScreen(
     onIrAPublicar: () -> Unit,
     onIrACursosNoticias: () -> Unit,
+    onIrAMisActividades: () -> Unit,
     onIrAAdminHoras: () -> Unit,
     onCerrarSesion: () -> Unit,
     viewModel: CatalogoViewModel = viewModel()
@@ -80,6 +82,10 @@ fun CatalogoScreen(
         RolUsuario.ASESOR_PAR,
         RolUsuario.MAESTRO,
         RolUsuario.ADMINISTRADOR
+    )
+    val puedeInscribirse = usuario?.rol in listOf(
+        RolUsuario.ALUMNO,
+        RolUsuario.ASESOR_PAR
     )
 
     Scaffold(
@@ -104,6 +110,18 @@ fun CatalogoScreen(
                     }
                 },
                 actions = {
+                    if (usuario != null && usuario.rol != RolUsuario.ADMINISTRADOR) {
+                        IconButton(onClick = onIrAMisActividades) {
+                            Icon(
+                                imageVector = Icons.Filled.School,
+                                contentDescription = if (usuario.rol == RolUsuario.ALUMNO) {
+                                    "Mis Inscripciones"
+                                } else {
+                                    "Mis Publicaciones"
+                                }
+                            )
+                        }
+                    }
                     IconButton(onClick = onIrACursosNoticias) {
                         Icon(Icons.Filled.Book, contentDescription = "Cursos y Noticias")
                     }
@@ -224,6 +242,7 @@ fun CatalogoScreen(
                             asesoria = asesoria,
                             usuarioActualId = usuario?.id ?: "",
                             esAsesorPropio = usuario?.id == asesoria.asesorId,
+                            puedeInscribirse = puedeInscribirse,
                             onSolicitarClick = {
                                 val mensaje = viewModel.solicitarOCancelarAsesoria(asesoria.id)
                                 scope.launch {
@@ -244,6 +263,7 @@ private fun AsesoriaCard(
     asesoria: Asesoria,
     usuarioActualId: String,
     esAsesorPropio: Boolean,
+    puedeInscribirse: Boolean,
     onSolicitarClick: () -> Unit
 ) {
     val inscrito = usuarioActualId in asesoria.inscritosIds
@@ -344,22 +364,33 @@ private fun AsesoriaCard(
                     style = MaterialTheme.typography.labelLarge
                 )
 
-                if (esAsesorPropio) {
-                    Text(
-                        text = "Tu asesoría",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                } else if (inscrito) {
-                    OutlinedButton(onClick = onSolicitarClick) {
-                        Text("Cancelar lugar")
+                when {
+                    esAsesorPropio -> {
+                        Text(
+                            text = "Tu asesoría",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
-                } else {
-                    Button(
-                        onClick = onSolicitarClick,
-                        enabled = !cupoLleno
-                    ) {
-                        Text(if (cupoLleno) "Cupo lleno" else "Solicitar")
+                    !puedeInscribirse -> {
+                        Text(
+                            text = "Solo estudiantes",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    inscrito -> {
+                        OutlinedButton(onClick = onSolicitarClick) {
+                            Text("Cancelar lugar")
+                        }
+                    }
+                    else -> {
+                        Button(
+                            onClick = onSolicitarClick,
+                            enabled = !cupoLleno
+                        ) {
+                            Text(if (cupoLleno) "Cupo lleno" else "Solicitar")
+                        }
                     }
                 }
             }
