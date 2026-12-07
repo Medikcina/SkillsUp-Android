@@ -20,7 +20,13 @@ object CatalogoMaterias {
         "Estructuras de Datos",
         "Bases de Datos",
         "Ingeniería de Software",
-        "Redes de Computadoras"
+        "Redes de Computadoras",
+        "Sistemas de Apoyo a la Toma de Decisiones",
+        "Desarrollo Móvil Nativo",
+        "Modelado de Procesos",
+        "Tópicos Avanzados de Ingeniería de Software",
+        "Desarrollo Backend de Aplicaciones",
+        "Agentes Inteligentes"
     )
 }
 
